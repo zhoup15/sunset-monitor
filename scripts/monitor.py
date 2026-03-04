@@ -145,7 +145,7 @@ def monitor_webpage(url, keywords_str):
         result['success'] = True
         
         # 8. 如果找到任何关键词，发送邮件
-        if found_any:
+        if found_any and keywords:
             print("\n检测到关键词，触发告警！")
             print("=" * 50)
             print("告警信息:")
@@ -164,6 +164,10 @@ def monitor_webpage(url, keywords_str):
                 keyword=", ".join([k for k, v in result['keyword_results'].items() if v])
             )
             result['email_sent'] = email_sent
+        elif not keywords:
+            print("\n未指定关键词，跳过邮件发送")
+        else:
+            print("\n未找到任何关键词，跳过邮件发送")
     
     except requests.exceptions.RequestException as e:
         error_msg = f"网络请求失败: {str(e)}"
