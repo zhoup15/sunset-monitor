@@ -10,6 +10,8 @@ import argparse
 import smtplib
 import re
 import configparser
+import time
+import random
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from email.header import Header
@@ -71,9 +73,35 @@ def monitor_webpage(url, target, keyword):
     }
     
     try:
-        # 1. 抓取网页内容
+        # 反爬虫设置
+        # 1. 随机User-Agent
+        user_agents = [
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.1 Safari/605.1.15",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:89.0) Gecko/20100101 Firefox/89.0",
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+        ]
+        
+        # 2. 构建请求头
+        headers = {
+            "User-Agent": random.choice(user_agents),
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+            "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+            "Accept-Encoding": "gzip, deflate, br",
+            "Connection": "keep-alive",
+            "Upgrade-Insecure-Requests": "1",
+            "Cache-Control": "max-age=0"
+        }
+        
+        # 3. 随机延迟，模拟人类行为
+        delay = random.uniform(1, 3)
+        print(f"等待 {delay:.2f} 秒后访问网页...")
+        time.sleep(delay)
+        
+        # 4. 抓取网页内容
         print(f"正在访问网页: {url}")
-        response = requests.get(url, timeout=30)
+        response = requests.get(url, headers=headers, timeout=30)
         response.raise_for_status()
         
         # 2. 解析HTML
@@ -117,10 +145,24 @@ def monitor_webpage(url, target, keyword):
         error_msg = f"网络请求失败: {str(e)}"
         result['error'] = error_msg
         print(f"错误: {error_msg}", file=sys.stderr)
+        # 发送错误邮件
+        send_email_alert(
+            url=url,
+            target=target,
+            content="",
+            error=error_msg
+        )
     except Exception as e:
         error_msg = f"监测过程中发生错误: {str(e)}"
         result['error'] = error_msg
         print(f"错误: {error_msg}", file=sys.stderr)
+        # 发送错误邮件
+        send_email_alert(
+            url=url,
+            target=target,
+            content="",
+            error=error_msg
+        )
     
     return result
 
@@ -171,7 +213,7 @@ def find_target_content(soup, target):
     return None
 
 
-def send_email_alert(url, target, content, keyword):
+def send_email_alert(url, target, content, keyword=None, error=None):
     """
     发送告警邮件
     
@@ -180,6 +222,7 @@ def send_email_alert(url, target, content, keyword):
         target: 目标词
         content: 提取的内容
         keyword: 检测到的关键词
+        error: 错误信息
     """
     # 读取环境变量
     smtp_host = os.getenv('SMTP_HOST')
@@ -201,11 +244,33 @@ def send_email_alert(url, target, content, keyword):
         msg = MIMEMultipart()
         msg['From'] = Header(f"网页监测 <{smtp_email}>")
         msg['To'] = Header(alert_email)
-        msg['Subject'] = Header(f"【告警】检测到关键词 '{keyword}'", 'utf-8')
+        
+        # 根据是否有错误信息设置邮件主题
+        if error:
+            msg['Subject'] = Header("【错误】网页监测失败", 'utf-8')
+        else:
+            msg['Subject'] = Header(f"【告警】检测到关键词 '{keyword}'", 'utf-8')
         
         # 邮件正文
         import datetime
-        email_body = f"""
+        if error:
+            email_body = f"""
+网页内容监测错误
+================================
+
+监测时间: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+
+监测网页: {url}
+目标内容: {target}
+
+错误信息:
+{error}
+
+================================
+此邮件由网页监测脚本自动发送
+"""
+        else:
+            email_body = f"""
 网页内容监测告警
 ================================
 
