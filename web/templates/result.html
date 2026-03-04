@@ -95,9 +95,6 @@
                 <span class="detail-label">监测URL:</span> {{ url }}
             </div>
             <div class="detail-item">
-                <span class="detail-label">目标词:</span> {{ target }}
-            </div>
-            <div class="detail-item">
                 <span class="detail-label">关键词:</span> {{ keyword }}
             </div>
         </div>
@@ -111,28 +108,25 @@
         <div class="result success">
             <h2>✅ 监测成功</h2>
             
-            {% if result.found_target %}
-            <p>找到目标内容:</p>
+            <h3>关键词检测结果:</h3>
             <div class="details">
-                <p>{{ result.target_content }}</p>
+                <ul>
+                    {% for key, value in result.keyword_results.items() %}
+                    <li>
+                        {% if value %}
+                        <span style="color: green; font-weight: bold;">✅</span> {{ key }}: 找到
+                        {% else %}
+                        <span style="color: red; font-weight: bold;">❌</span> {{ key }}: 未找到
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
             </div>
             
-            {% if result.found_keyword %}
-            <div class="result warning">
-                <h3 class="alert">⚠️ 检测到关键词!</h3>
-                <p>已触发告警{% if result.email_sent %}，邮件已发送{% endif %}</p>
-            </div>
-            {% else %}
+            {% if result.email_sent %}
             <div class="result info">
-                <h3>ℹ️ 未检测到关键词</h3>
-                <p>目标内容中未发现指定的关键词</p>
-            </div>
-            {% endif %}
-            
-            {% else %}
-            <div class="result info">
-                <h3>ℹ️ 未找到目标内容</h3>
-                <p>网页中未找到包含目标词的内容</p>
+                <h3>ℹ️ 邮件通知</h3>
+                <p>已发送告警邮件</p>
             </div>
             {% endif %}
         </div>

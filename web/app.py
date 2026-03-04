@@ -40,13 +40,12 @@ async def index(request: Request):
 async def monitor(
     request: Request,
     url: str = Form("https://sunsetbot.top/"),
-    target: str = Form("鲜艳度"),
     keyword: str = Form("中烧"),
 ):
     """执行监测任务"""
     # 直接使用环境变量中的配置
     # 执行监测
-    result = monitor_webpage(url, target, keyword)
+    result = monitor_webpage(url, keyword)
     
     return templates.TemplateResponse("result.html", {
         "request": request,

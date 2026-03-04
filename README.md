@@ -173,8 +173,7 @@ jobs:
    - 进入仓库 → Settings → Secrets and variables → Actions
    - 添加以下 secrets：
      - `MONITOR_URL`: 目标网页URL（可选，默认：https://sunsetbot.top/）
-     - `MONITOR_TARGET`: 查找的目标词（可选，默认：鲜艳度）
-     - `MONITOR_KEYWORD`: 检测的关键词（可选，默认：中烧）
+     - `MONITOR_KEYWORD`: 检测的关键词（可选，默认：中烧），支持逗号、空格等分隔符
      - `SMTP_HOST`: SMTP服务器地址
      - `SMTP_PORT`: SMTP服务器端口
      - `SMTP_EMAIL`: 发件人邮箱

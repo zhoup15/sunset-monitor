@@ -48,26 +48,48 @@ def load_config():
     return config
 
 
-def monitor_webpage(url, target, keyword):
+def parse_keywords(keywords_str):
+    """
+    解析关键词字符串，支持多种分隔符
+    
+    参数:
+        keywords_str: 关键词字符串
+    
+    返回:
+        list: 关键词列表
+    """
+    # 支持的分隔符：逗号、空格、分号、换行
+    separators = [',', ' ', ';', '\n', '\t']
+    
+    # 替换所有分隔符为空格
+    for sep in separators:
+        keywords_str = keywords_str.replace(sep, ' ')
+    
+    # 分割并去重
+    keywords = [k.strip() for k in keywords_str.split() if k.strip()]
+    return list(set(keywords))
+
+
+def monitor_webpage(url, keywords_str):
     """
     监测网页内容
     
     参数:
         url: 目标网页URL
-        target: 查找的目标词
-        keyword: 检测的关键词
+        keywords_str: 关键词字符串，支持多种分隔符
     
     返回:
         dict: 包含监测结果的字典
     """
+    # 解析关键词
+    keywords = parse_keywords(keywords_str)
+    
     result = {
         'url': url,
-        'target': target,
-        'keyword': keyword,
+        'keywords': keywords,
         'success': False,
-        'found_target': False,
-        'found_keyword': False,
-        'target_content': None,
+        'page_content': None,
+        'keyword_results': {},
         'error': None,
         'email_sent': False
     }
@@ -104,42 +126,44 @@ def monitor_webpage(url, target, keyword):
         response = requests.get(url, headers=headers, timeout=30)
         response.raise_for_status()
         
-        # 2. 解析HTML
-        soup = BeautifulSoup(response.text, 'html.parser')
+        # 5. 获取页面文本内容
+        page_text = response.text
+        result['page_content'] = page_text
         
-        # 3. 查找目标行（使用模糊匹配）
-        target_content = find_target_content(soup, target)
-        
-        if target_content:
-            result['found_target'] = True
-            result['target_content'] = target_content
-            print(f"找到 '{target}' 相关内容:\n{target_content}")
-            
-            # 4. 检测关键词
-            if keyword in target_content:
-                result['found_keyword'] = True
-                result['success'] = True
-                print(f"\n检测到关键词 '{keyword}'，触发告警！")
-                print("=" * 50)
-                print("告警信息:")
-                print(f"网页: {url}")
-                print(f"内容: {target_content}")
-                print("=" * 50)
-                
-                # 5. 发送邮件（如果配置了）
-                email_sent = send_email_alert(
-                    url=url,
-                    target=target,
-                    content=target_content,
-                    keyword=keyword
-                )
-                result['email_sent'] = email_sent
+        # 6. 检测每个关键词
+        found_any = False
+        for keyword in keywords:
+            if keyword in page_text:
+                result['keyword_results'][keyword] = True
+                found_any = True
+                print(f"✅ 找到关键词: '{keyword}'")
             else:
-                result['success'] = True
-                print(f"\n未检测到关键词 '{keyword}'")
-        else:
-            result['success'] = True
-            print(f"未找到 '{target}' 相关内容")
+                result['keyword_results'][keyword] = False
+                print(f"❌ 未找到关键词: '{keyword}'")
+        
+        # 7. 处理检测结果
+        result['success'] = True
+        
+        # 8. 如果找到任何关键词，发送邮件
+        if found_any:
+            print("\n检测到关键词，触发告警！")
+            print("=" * 50)
+            print("告警信息:")
+            print(f"网页: {url}")
+            print("找到的关键词:")
+            for keyword, found in result['keyword_results'].items():
+                if found:
+                    print(f"- {keyword}")
+            print("=" * 50)
+            
+            # 发送邮件（如果配置了）
+            email_sent = send_email_alert(
+                url=url,
+                target="",
+                content="\n".join([f"{k}: {'找到' if v else '未找到'}" for k, v in result['keyword_results'].items()]),
+                keyword=", ".join([k for k, v in result['keyword_results'].items() if v])
+            )
+            result['email_sent'] = email_sent
     
     except requests.exceptions.RequestException as e:
         error_msg = f"网络请求失败: {str(e)}"
@@ -311,29 +335,25 @@ def main():
     
     # 从环境变量读取默认值，优先级：环境变量 > 配置文件 > 硬编码默认值
     default_url = os.getenv('MONITOR_URL', config.get('default_url', 'https://sunsetbot.top/'))
-    default_target = os.getenv('MONITOR_TARGET', config.get('default_target', '鲜艳度'))
     default_keyword = os.getenv('MONITOR_KEYWORD', config.get('default_keyword', '中烧'))
     
     parser = argparse.ArgumentParser(description='网页内容监测工具')
     parser.add_argument('--url', 
                         default=default_url,
                         help='目标网页URL')
-    parser.add_argument('--target', 
-                        default=default_target,
-                        help='查找的目标词')
     parser.add_argument('--keyword', 
                         default=default_keyword,
-                        help='检测的关键词')
+                        help='检测的关键词，支持逗号、空格等分隔符')
     
     args = parser.parse_args()
     
     # 执行监测
-    result = monitor_webpage(args.url, args.target, args.keyword)
+    result = monitor_webpage(args.url, args.keyword)
     
     # 退出码
     if result['error']:
         sys.exit(1)
-    elif result['found_keyword']:
+    elif any(result['keyword_results'].values()):
         sys.exit(0)  # 检测到关键词，正常退出
     else:
         sys.exit(0)
