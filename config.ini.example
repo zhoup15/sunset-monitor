@@ -1,0 +1,20 @@
+# 配置文件示例
+# 复制此文件为 config.ini 并填写相关配置
+
+[email]
+# SMTP服务器信息
+smtp_host = smtp.example.com
+smtp_port = 587
+
+# 发件人邮箱信息
+smtp_email = your_email@example.com
+smtp_password = your_password_or_app_code
+
+# 收件人邮箱
+alert_email = recipient@example.com
+
+[monitor]
+# 默认监测配置
+default_url = https://sunsetbot.top/
+default_target = 鲜艳度
+default_keyword = 中烧

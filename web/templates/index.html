@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网页内容监测工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        h2 {
+            color: #555;
+            margin-top: 30px;
+        }
+        form {
+            margin-top: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .note {
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-left: 4px solid #4CAF50;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>网页内容监测工具</h1>
+        
+        <h2>执行监测任务</h2>
+        <form action="/monitor" method="post">
+            <div class="form-group">
+                <label for="url">目标网页URL</label>
+                <input type="text" id="url" name="url" value="https://sunsetbot.top/" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="target">查找的目标词</label>
+                <input type="text" id="target" name="target" value="鲜艳度" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="keyword">检测的关键词</label>
+                <input type="text" id="keyword" name="keyword" value="中烧" required>
+            </div>
+            
+            <div class="section">
+                <h3>邮件配置</h3>
+                <div class="note">
+                    邮件配置已通过环境变量设置，当检测到关键词时会自动发送告警邮件
+                    <br>
+                    <strong>当前配置:</strong>
+                    <br>SMTP服务器: {{ smtp_host or '未设置' }}
+                    <br>发件人邮箱: {{ smtp_email or '未设置' }}
+                    <br>收件人邮箱: {{ alert_email or '未设置' }}
+                </div>
+            </div>
+            
+            <button type="submit">执行监测</button>
+        </form>
+        
+        <div class="section">
+            <h2>使用说明</h2>
+            <ul>
+                <li><strong>目标网页URL</strong>：要监测的网页地址</li>
+                <li><strong>查找的目标词</strong>：在网页中查找包含此词的内容</li>
+                <li><strong>检测的关键词</strong>：在找到的内容中检测是否包含此词</li>
+                <li><strong>邮件配置</strong>：配置后，当检测到关键词时会自动发送告警邮件</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

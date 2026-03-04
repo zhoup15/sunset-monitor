@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>监测结果</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        h2 {
+            color: #555;
+            margin-top: 30px;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .details {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+        }
+        .detail-item {
+            margin-bottom: 10px;
+        }
+        .detail-label {
+            font-weight: bold;
+            display: inline-block;
+            width: 120px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .alert {
+            font-weight: bold;
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>监测结果</h1>
+        
+        <div class="details">
+            <div class="detail-item">
+                <span class="detail-label">监测URL:</span> {{ url }}
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">目标词:</span> {{ target }}
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">关键词:</span> {{ keyword }}
+            </div>
+        </div>
+        
+        {% if result.error %}
+        <div class="result error">
+            <h2>❌ 监测失败</h2>
+            <p>{{ result.error }}</p>
+        </div>
+        {% else %}
+        <div class="result success">
+            <h2>✅ 监测成功</h2>
+            
+            {% if result.found_target %}
+            <p>找到目标内容:</p>
+            <div class="details">
+                <p>{{ result.target_content }}</p>
+            </div>
+            
+            {% if result.found_keyword %}
+            <div class="result warning">
+                <h3 class="alert">⚠️ 检测到关键词!</h3>
+                <p>已触发告警{% if result.email_sent %}，邮件已发送{% endif %}</p>
+            </div>
+            {% else %}
+            <div class="result info">
+                <h3>ℹ️ 未检测到关键词</h3>
+                <p>目标内容中未发现指定的关键词</p>
+            </div>
+            {% endif %}
+            
+            {% else %}
+            <div class="result info">
+                <h3>ℹ️ 未找到目标内容</h3>
+                <p>网页中未找到包含目标词的内容</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <button onclick="window.location.href='/'">返回首页</button>
+    </div>
+</body>
+</html>

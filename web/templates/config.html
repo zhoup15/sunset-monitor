@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>配置页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        h2 {
+            color: #555;
+            margin-top: 30px;
+        }
+        form {
+            margin-top: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .note {
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-left: 4px solid #4CAF50;
+            margin-top: 10px;
+        }
+        .info-box {
+            background-color: #e7f3ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>配置页面</h1>
+        
+        <div class="info-box">
+            <h3>配置说明</h3>
+            <p>此页面用于配置系统环境变量，配置后将在系统范围内生效。</p>
+            <p>注意：配置环境变量需要管理员权限，具体步骤请参考README.md文档。</p>
+        </div>
+        
+        <div class="section">
+            <h2>邮件服务配置</h2>
+            <div class="note">
+                配置邮件服务后，当检测到关键词时会自动发送告警邮件
+            </div>
+            
+            <div class="form-group">
+                <label>SMTP服务器地址</label>
+                <input type="text" value="{{ smtp_host }}" disabled>
+                <small>当前值: {{ smtp_host or '未设置' }}</small>
+            </div>
+            
+            <div class="form-group">
+                <label>SMTP服务器端口</label>
+                <input type="text" value="{{ smtp_port }}" disabled>
+                <small>当前值: {{ smtp_port or '587' }}</small>
+            </div>
+            
+            <div class="form-group">
+                <label>发件人邮箱</label>
+                <input type="text" value="{{ smtp_email }}" disabled>
+                <small>当前值: {{ smtp_email or '未设置' }}</small>
+            </div>
+            
+            <div class="form-group">
+                <label>收件人邮箱</label>
+                <input type="text" value="{{ alert_email }}" disabled>
+                <small>当前值: {{ alert_email or '未设置' }}</small>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>配置步骤</h2>
+            <h3>Linux/Mac</h3>
+            <pre>
+# 临时配置
+export SMTP_HOST="smtp.example.com"
+export SMTP_PORT="587"
+export SMTP_EMAIL="your_email@example.com"
+export SMTP_PASSWORD="your_password_or_app_code"
+export ALERT_EMAIL="recipient@example.com"
+
+# 永久配置（编辑 ~/.bashrc 或 ~/.zshrc）
+echo 'export SMTP_HOST="smtp.example.com"' >> ~/.bashrc
+echo 'export SMTP_PORT="587"' >> ~/.bashrc
+echo 'export SMTP_EMAIL="your_email@example.com"' >> ~/.bashrc
+echo 'export SMTP_PASSWORD="your_password_or_app_code"' >> ~/.bashrc
+echo 'export ALERT_EMAIL="recipient@example.com"' >> ~/.bashrc
+source ~/.bashrc
+            </pre>
+            
+            <h3>Windows</h3>
+            <pre>
+# 临时配置
+set SMTP_HOST=smtp.example.com
+set SMTP_PORT=587
+set SMTP_EMAIL=your_email@example.com
+set SMTP_PASSWORD=your_password_or_app_code
+set ALERT_EMAIL=recipient@example.com
+
+# 永久配置
+1. 右键点击「此电脑」→「属性」
+2. 点击「高级系统设置」→「环境变量」
+3. 在「系统变量」中添加上述变量
+            </pre>
+        </div>
+        
+        <button onclick="window.location.href='/'">返回首页</button>
+    </div>
+</body>
+</html>
